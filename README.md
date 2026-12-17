@@ -23,3 +23,7 @@ Operations HQ reads the same seed database and displays seeded aggregates and re
 This is a portfolio simulation, not a live retailer. The seed database is read-only from these apps. The cart and task queue are local browser demos. There is no shared API, authentication, real-time inventory reservation, payment processing, or server-side order creation yet.
 
 See `docs/architecture.md`, `docs/data-contract.md`, `docs/integration.md`, and `docs/roadmap.md`.
+
+## GitHub Pages deployment
+
+A GitHub Actions workflow in `.github/workflows/deploy-pages.yml` deploys the repository root to GitHub Pages on pushes to `main`. The repository custom-domain file is `CNAME` (`luxo.himslf.com`). Cloudflare DNS must point the subdomain to GitHub Pages and GitHub Pages must report the custom domain as verified before the public URL is considered live.
