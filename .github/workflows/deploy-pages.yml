@@ -1,4 +1,4 @@
-name: Deploy LuxO to GitHub Pages
+name: Validate and deploy LuxO
 
 on:
   push:
@@ -15,7 +15,34 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout LuxO
+        uses: actions/checkout@v4
+      - name: Checkout canonical LuxOptics dataset
+        uses: actions/checkout@v4
+        with:
+          repository: himslf/data-port
+          path: data-port
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --check app.js
+          node --check operations.js
+          node --check shared/luxoptics-db.js
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate canonical SQLite schema and dashboard queries
+        run: python scripts/validate-seed.py --db data-port/assets/data/LuxOptics.sqlite
+
   build:
+    needs: validate
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -28,6 +55,7 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: .
+
   deploy:
     environment:
       name: github-pages

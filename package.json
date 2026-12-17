@@ -1,0 +1,8 @@
+{
+  "name": "luxoptics-connected-retail-demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check app.js && node --check operations.js && node --check shared/luxoptics-db.js"
+  }
+}
