@@ -1,32 +1,25 @@
-# LuxO — LuxOptics Customer Storefront
+# LuxO — LuxOptics Connected Retail Simulation
 
-LuxO is the customer-facing commerce simulation in the LuxOptics portfolio. It is designed to become the front end of the same fictional retail business represented in [data.himslf.com](https://data.himslf.com).
+LuxO is the customer-facing and internal-operations experience for the LuxOptics fictional retail business. It is designed to stay aligned with the canonical SQL dataset used by [data.himslf.com](https://data.himslf.com).
 
-## Brand and data integrity
-
-The demo catalog uses real eyewear brand names (including Prada, Dior, Tiffany & Co., Fendi, Gucci, Ray-Ban, Oliver Peoples, Persol, Tom Ford, Burberry, Versace, and Coach). Product records, model names, prices, inventory, customers, and transactions are fictional and are not manufacturer-authorized listings.
-
-The data contract is intentionally compatible with the existing LuxOptics SQL vocabulary: `products.product_id`, `sku`, `product_name`, `category`, `material`, `list_price`; and the operational tables `inventory`, `stores`, `sales`, and `refunds`.
+## Applications
+- `index.html` — customer-facing eyewear storefront.
+- `operations.html` — Operations HQ dashboard for store, inventory, sales, refund, invoice, and workflow review.
+- `shared/luxoptics-db.js` — read-only browser bridge to the canonical SQLite seed database hosted by data.himslf.com.
 
 ## Run locally
-
+Serve the repository root over HTTP:
 ```bash
 python3 -m http.server 8000
 ```
-Open http://localhost:8000.
+Open http://localhost:8000 or http://localhost:8000/operations.html.
 
-## Current scope
+## Data integrity
+The canonical SQLite file contains 11 tables: company_profile, stores, employees, supplier_invoices, inventory, physical_counts, products, brands, sales, sale_items, and refunds. The storefront queries the real `products` and `brands` tables, including the `products.brand_id → brands.brand_id` relationship. It does not maintain a competing hand-written product catalog.
 
-- Responsive storefront with real-brand-inspired catalog labels and fictional demo products.
-- Search, category filters, sorting, product details, shopping bag, and simulated checkout.
-- No payment processing, real customer accounts, or live stock reservation.
-- Integration contract and roadmap in `docs/`.
+Operations HQ reads the same seed database and displays real seeded aggregates and review samples. Workflow tasks created in the HQ demo are stored only in the current browser's localStorage.
 
-## Connected portfolio
+## Current limitations
+This is a portfolio simulation, not a live retailer. The seed database is read-only from these apps. The cart and task queue are local browser demos. There is no shared API, authentication, real-time inventory reservation, payment processing, or server-side order creation yet.
 
-- SQL / analytics: https://data.himslf.com
-- Storefront: https://luxo.himslf.com
-- Operations HQ: planned companion application
-- Shared future platform: API + PostgreSQL, with explicit mappings to the existing LuxOptics SQLite seed dataset.
-
-**Portfolio simulation only. Do not enter real payment details or personal information.**
+See `docs/architecture.md`, `docs/data-contract.md`, and `docs/roadmap.md`.

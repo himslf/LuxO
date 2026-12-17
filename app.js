@@ -1,34 +1,75 @@
-// LuxOptics storefront demo catalog. Fictional SKUs and prices; real brand names are used as portfolio examples.
-const products = [
- {product_id:101,sku:"LO-PR-001",product_name:"Prada Linea Rossa PS 01",brand:"PRADA",model:"Linea Rossa PS 01",category:"Sunglasses",material:"Acetate",list_price:420,image:"https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=800&q=80"},
- {product_id:102,sku:"LO-DI-002",product_name:"Dior 30Montaigne",brand:"DIOR",model:"30Montaigne",category:"Sunglasses",material:"Acetate",list_price:510,image:"https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=800&q=80"},
- {product_id:103,sku:"LO-TI-003",product_name:"Tiffany & Co. TF _sum",brand:"TIFFANY & CO.",model:"TF _sum",category:"Optical Frame",material:"Metal",list_price:385,image:"https://images.unsplash.com/photo-1574258495973-f010dfbb5371?auto=format&fit=crop&w=800&q=80"},
- {product_id:104,sku:"LO-FE-004",product_name:"Fendi First Crystal",brand:"FENDI",model:"First Crystal",category:"Sunglasses",material:"Acetate",list_price:465,image:"https://images.unsplash.com/photo-1508296695146-257a814070b4?auto=format&fit=crop&w=800&q=80"},
- {product_id:105,sku:"LO-GU-005",product_name:"Gucci GG 1076O",brand:"GUCCI",model:"GG 1076O",category:"Optical Frame",material:"Metal",list_price:350,image:"https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=800&q=80"},
- {product_id:106,sku:"LO-OP-006",product_name:"Oliver Peoples Gregory Peck",brand:"OLIVER PEOPLES",model:"Gregory Peck",category:"Optical Frame",material:"Acetate",list_price:390,image:"https://images.unsplash.com/photo-1574258495973-f010dfbb5371?auto=format&fit=crop&w=800&q=80"},
- {product_id:107,sku:"LO-PE-007",product_name:"Persol PO 0649",brand:"PERSOL",model:"PO 0649",category:"Sunglasses",material:"Acetate",list_price:310,image:"https://images.unsplash.com/photo-1508296695146-257a814070b4?auto=format&fit=crop&w=800&q=80"},
- {product_id:108,sku:"LO-TF-008",product_name:"Tom Ford FT 5401",brand:"TOM FORD",model:"FT 5401",category:"Optical Frame",material:"Acetate",list_price:430,image:"https://images.unsplash.com/photo-1574258495973-f010dfbb5371?auto=format&fit=crop&w=800&q=80"},
- {product_id:109,sku:"LO-RB-009",product_name:"Ray-Ban Meta Wayfarer",brand:"RAY-BAN",model:"Meta Wayfarer",category:"Sunglasses",material:"Acetate",list_price:329,image:"https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&w=800&q=80"},
- {product_id:110,sku:"LO-BU-010",product_name:"Burberry BE 2345",brand:"BURBERRY",model:"BE 2345",category:"Optical Frame",material:"Acetate",list_price:295,image:"https://images.unsplash.com/photo-1574258495973-f010dfbb5371?auto=format&fit=crop&w=800&q=80"},
- {product_id:111,sku:"LO-VE-011",product_name:"Versace Medusa Biggie",brand:"VERSACE",model:"Medusa Biggie",category:"Sunglasses",material:"Acetate",list_price:390,image:"https://images.unsplash.com/photo-1508296695146-257a814070b4?auto=format&fit=crop&w=800&q=80"},
- {product_id:112,sku:"LO-CO-012",product_name:"Coach HC 6202",brand:"COACH",model:"HC 6202",category:"Blue Light Frame",material:"Metal",list_price:220,image:"https://images.unsplash.com/photo-1574258495973-f010dfbb5371?auto=format&fit=crop&w=800&q=80"}
-];
-const $=s=>document.querySelector(s);let category="All",cart=JSON.parse(localStorage.getItem("luxoptics-demo-bag")||"[]");
-const money=n=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(n);
-function visible(){let q=$("#search").value.toLowerCase(),arr=products.filter(p=>(category==="All"||p.category===category)&&[p.product_name,p.sku,p.brand,p.category].join(" ").toLowerCase().includes(q));let sort=$("#sort").value;if(sort==="low")arr.sort((a,b)=>a.list_price-b.list_price);if(sort==="high")arr.sort((a,b)=>b.list_price-a.list_price);if(sort==="name")arr.sort((a,b)=>a.brand.localeCompare(b.brand));return arr}
-function render(){let arr=visible();$("#result-count").textContent=arr.length+" pieces";$("#product-grid").innerHTML=arr.map(p=>`<article class="product-card"><div class="product-art" data-detail="${p.product_id}"><img src="${p.image}" alt="${p.brand} ${p.model}" loading="lazy"><span class="fallback" hidden>${p.brand}</span></div><div class="product-info"><div class="product-brand">${p.brand}</div><div class="product-name">${p.model}</div><div class="product-meta"><span>${p.category}</span><strong>${money(p.list_price)}</strong></div><button class="quick-add" data-add="${p.product_id}">ADD TO BAG +</button></div></article>`).join("");$("#product-grid").querySelectorAll("img").forEach(img=>img.addEventListener("error",()=>{img.hidden=true;img.nextElementSibling.hidden=false}));}
-function persist(){localStorage.setItem("luxoptics-demo-bag",JSON.stringify(cart));renderBag()}
-function renderBag(){let count=cart.reduce((n,x)=>n+x.qty,0),total=cart.reduce((n,x)=>n+x.price*x.qty,0);$("#bag-count").textContent=count;$("#bag-total").textContent=money(total);$("#bag-items").innerHTML=cart.length?cart.map(x=>`<div class="bag-line"><span><b>${x.brand}</b><br>${x.model}<br>${money(x.price)} × ${x.qty}</span><span><button data-remove="${x.id}">Remove</button></span></div>`).join(""):"<p>Your bag is currently empty.</p>";}
-function toast(s){$("#toast").textContent=s;$("#toast").classList.add("show");setTimeout(()=>$("#toast").classList.remove("show"),2100)}
-function add(id){let p=products.find(x=>x.product_id===id),line=cart.find(x=>x.id===id);if(line)line.qty++;else cart.push({id:p.product_id,brand:p.brand,model:p.model,price:p.list_price,qty:1});persist();toast("Added to your demo bag")}
-function openBag(){ $("#bag-drawer").classList.add("open");$("#backdrop").classList.add("open");$("#bag-drawer").setAttribute("aria-hidden","false")}
-function closeBag(){ $("#bag-drawer").classList.remove("open");$("#backdrop").classList.remove("open");$("#bag-drawer").setAttribute("aria-hidden","true")}
-$("#product-grid").addEventListener("click",e=>{let addBtn=e.target.closest("[data-add]"),detail=e.target.closest("[data-detail]");if(addBtn)add(Number(addBtn.dataset.add));else if(detail){let p=products.find(x=>x.product_id===Number(detail.dataset.detail));$("#product-detail").innerHTML=`<p class="detail-brand">${p.brand}</p><h2 class="detail-title">${p.model}</h2><p>${p.category} · ${p.material}</p><p class="detail-price">${money(p.list_price)}</p><p class="eyebrow">FICTIONAL PORTFOLIO CATALOG RECORD · ${p.sku}</p><button class="dark-button" id="detail-add">Add to demo bag</button>`;$("#product-dialog").showModal();$("#detail-add").onclick=()=>{add(p.product_id);$("#product-dialog").close()}}});
-$("#filters").addEventListener("click",e=>{let b=e.target.closest("[data-category]");if(!b)return;category=b.dataset.category;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));render()});
-$("#search").addEventListener("input",render);$("#sort").addEventListener("change",render);
+import {loadLuxOpticsDb,queryRows,quoteHtml} from "./shared/luxoptics-db.js";
+const $=selector=>document.querySelector(selector);
+const money=value=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(Number(value)||0);
+let products=[],activeCategory="All",cart=JSON.parse(localStorage.getItem("luxoptics-demo-bag")||"[]");
+function showStatus(message){const node=$("#catalog-status");if(node)node.textContent=message;}
+function filteredProducts(){
+ const term=$("#search").value.trim().toLowerCase();
+ let rows=products.filter(p=>(activeCategory==="All"||p.category===activeCategory)&&[p.brand_name,p.product_name,p.sku,p.category,p.frame_shape,p.material].join(" ").toLowerCase().includes(term));
+ const sort=$("#sort").value;
+ if(sort==="low")rows.sort((a,b)=>a.list_price-b.list_price);
+ if(sort==="high")rows.sort((a,b)=>b.list_price-a.list_price);
+ if(sort==="brand")rows.sort((a,b)=>String(a.brand_name).localeCompare(String(b.brand_name)));
+ return rows;
+}
+function renderProducts(){
+ const rows=filteredProducts();
+ $("#result-count").textContent=`${rows.length} of ${products.length} products`;
+ $("#product-grid").innerHTML=rows.map(p=>`<article class="product-card">
+  <button class="product-art" data-detail="${p.product_id}" aria-label="View ${quoteHtml(p.product_name)}">
+   <span class="frame-glyph" aria-hidden="true">◉⌁◉</span><span class="art-brand">${quoteHtml(p.brand_name||"Designer")}</span>
+  </button>
+  <div class="product-info"><div class="product-brand">${quoteHtml(p.brand_name||"UNBRANDED")}</div>
+  <div class="product-name">${quoteHtml(p.product_name)}</div>
+  <div class="product-meta"><span>${quoteHtml(p.category)}</span><strong>${money(p.list_price)}</strong></div>
+  <button class="quick-add" data-add="${p.product_id}">ADD TO BAG +</button></div></article>`).join("")||'<p class="empty-state">No matching products. Try another search or category.</p>';
+}
+function persistCart(){localStorage.setItem("luxoptics-demo-bag",JSON.stringify(cart));renderCart();}
+function renderCart(){
+ const count=cart.reduce((sum,item)=>sum+item.qty,0),total=cart.reduce((sum,item)=>sum+item.price*item.qty,0);
+ $("#bag-count").textContent=count;$("#bag-total").textContent=money(total);
+ $("#bag-items").innerHTML=cart.length?cart.map(item=>`<div class="bag-line"><span><b>${quoteHtml(item.brand)}</b><br>${quoteHtml(item.name)}<br>${money(item.price)} × ${item.qty}</span><button data-remove="${item.id}">Remove</button></div>`).join(""):"<p>Your bag is currently empty.</p>";
+}
+function addToBag(id){
+ const product=products.find(item=>item.product_id===id);if(!product)return;
+ const existing=cart.find(item=>item.id===id);
+ if(existing)existing.qty++;else cart.push({id,brand:product.brand_name,name:product.product_name,price:Number(product.list_price),qty:1});
+ persistCart();toast("Added to your demo bag.");
+}
+function toast(message){const node=$("#toast");node.textContent=message;node.classList.add("show");setTimeout(()=>node.classList.remove("show"),2200);}
+function openBag(){ $("#bag-drawer").classList.add("open");$("#backdrop").classList.add("open");$("#bag-drawer").setAttribute("aria-hidden","false");}
+function closeBag(){ $("#bag-drawer").classList.remove("open");$("#backdrop").classList.remove("open");$("#bag-drawer").setAttribute("aria-hidden","true");}
+async function start(){
+ try{
+  showStatus("Connecting to the LuxOptics seed database…");
+  const db=await loadLuxOpticsDb();
+  products=queryRows(db,`SELECT p.product_id,p.sku,p.product_name,b.brand_name,p.category,p.frame_shape,p.material,p.gender_target,p.list_price
+   FROM products p LEFT JOIN brands b ON b.brand_id=p.brand_id
+   WHERE p.active_flag=1 ORDER BY b.brand_name,p.product_name`);
+  db.close();
+  if(!products.length)throw new Error("The seed database returned no active products.");
+  showStatus(`Catalog synced from the LuxOptics seed database · ${products.length} active products · read-only source`);
+  renderProducts();
+ }catch(error){
+  showStatus(`Could not load the live seed catalog: ${error.message} Check data.himslf.com availability and cross-origin access.`);
+  $("#product-grid").innerHTML='<p class="empty-state">The canonical LuxOptics catalog could not be reached. The storefront will not substitute made-up inventory.</p>';
+ }
+ renderCart();
+}
+$("#product-grid").addEventListener("click",event=>{
+ const add=event.target.closest("[data-add]"),detail=event.target.closest("[data-detail]");
+ if(add)addToBag(Number(add.dataset.add));
+ if(detail){
+  const p=products.find(item=>item.product_id===Number(detail.dataset.detail));if(!p)return;
+  $("#product-detail").innerHTML=`<p class="detail-brand">${quoteHtml(p.brand_name)}</p><h2 class="detail-title">${quoteHtml(p.product_name)}</h2><p>${quoteHtml(p.category)} · ${quoteHtml(p.frame_shape||"Frame")} · ${quoteHtml(p.material||"Material not specified")}</p><p class="detail-price">${money(p.list_price)}</p><p class="eyebrow">DATABASE SKU · ${quoteHtml(p.sku)}</p><button class="dark-button" id="detail-add">Add to demo bag</button>`;
+  $("#product-dialog").showModal();$("#detail-add").onclick=()=>{addToBag(p.product_id);$("#product-dialog").close();};
+ }
+});
+$("#filters").addEventListener("click",event=>{const button=event.target.closest("[data-category]");if(!button)return;activeCategory=button.dataset.category;document.querySelectorAll(".filter").forEach(item=>item.classList.toggle("active",item===button));renderProducts();});
+$("#search").addEventListener("input",renderProducts);$("#sort").addEventListener("change",renderProducts);
 $("#bag-open").onclick=openBag;$("#bag-close").onclick=closeBag;$("#backdrop").onclick=closeBag;
-$("#bag-items").addEventListener("click",e=>{let b=e.target.closest("[data-remove]");if(b){cart=cart.filter(x=>x.id!==Number(b.dataset.remove));persist()}});
-$("#checkout").onclick=()=>{if(!cart.length){toast("Your demo bag is empty");return}closeBag();$("#checkout-dialog").showModal()};
-$("#finish-demo").onclick=()=>{$("#checkout-dialog").close();cart=[];persist();toast("Demo checkout completed — no order was placed")};
+$("#bag-items").addEventListener("click",event=>{const button=event.target.closest("[data-remove]");if(button){cart=cart.filter(item=>item.id!==Number(button.dataset.remove));persistCart();}});
+$("#checkout").onclick=()=>{if(!cart.length){toast("Your demo bag is empty.");return;}closeBag();$("#checkout-dialog").showModal();};
+$("#finish-demo").onclick=()=>{$("#checkout-dialog").close();cart=[];persistCart();toast("Demo completed. No order was placed.");};
 $("#dialog-close").onclick=()=>$("#product-dialog").close();$("#checkout-close").onclick=()=>$("#checkout-dialog").close();
-render();renderBag();
+start();
