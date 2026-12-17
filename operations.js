@@ -8,7 +8,25 @@ function renderVariance(db){
  $("#variance-rows").innerHTML=rows.length?rows.map(r=>`<tr><td>${quoteHtml(r.store_name)}</td><td>${quoteHtml(r.sku)}</td><td>${quoteHtml(r.product_name)}</td><td>${r.system_qty_on_hand}</td><td>${r.physical_qty_counted}</td><td class="${r.variance<0?"variance-negative":"variance-positive"}">${r.variance>0?"+":""}${r.variance}</td></tr>`).join(""):'<tr><td colspan="6">No mismatches found in this seed dataset.</td></tr>';
 }
 function renderMix(db,table,column,target){const rows=queryRows(db,`SELECT ${column} label,COUNT(*) total FROM ${table} GROUP BY ${column} ORDER BY total DESC`);$(target).innerHTML=rows.map(r=>`<div class="metric-row"><span>${quoteHtml(r.label||"Unspecified")}</span><span>${r.total}</span></div>`).join("")||'<p class="empty">No records.</p>';}
-function renderStores(db){const rows=queryRows(db,"SELECT store_name,city,state,store_tier,annual_sales_target FROM stores ORDER BY state,city");$("#store-rows").innerHTML=rows.map(r=>`<tr><td>${quoteHtml(r.store_name)}</td><td>${quoteHtml(r.city)}</td><td>${quoteHtml(r.state)}</td><td>${quoteHtml(r.store_tier)}</td><td>${money(r.annual_sales_target)}</td></tr>`).join("");}
+let catalogRows=[],employeeRows=[];
+function renderCatalog(){
+ const term=$("#product-search").value.trim().toLowerCase(),brand=$("#brand-filter").value;
+ const rows=catalogRows.filter(r=>(!brand||r.brand_name===brand)&&[r.sku,r.product_name,r.brand_name,r.category].join(" ").toLowerCase().includes(term));
+ $("#catalog-total").textContent=`${rows.length} shown · ${catalogRows.length} active products`;
+ $("#catalog-rows").innerHTML=rows.slice(0,50).map(r=>`<tr><td>${quoteHtml(r.sku)}</td><td>${quoteHtml(r.brand_name)}</td><td>${quoteHtml(r.product_name)}</td><td>${quoteHtml(r.category)}</td><td>${quoteHtml(r.material)}</td><td>${money(r.list_price)}</td></tr>`).join("")||'<tr><td colspan="6">No matching products.</td></tr>';
+}
+function renderCatalogData(db){
+ catalogRows=queryRows(db,"SELECT p.sku,p.product_name,b.brand_name,p.category,p.material,p.list_price FROM products p LEFT JOIN brands b ON b.brand_id=p.brand_id WHERE p.active_flag=1 ORDER BY b.brand_name,p.product_name");
+ const brands=[...new Set(catalogRows.map(r=>r.brand_name).filter(Boolean))].sort();
+ $("#brand-filter").innerHTML='<option value="">All designers</option>'+brands.map(b=>`<option value="${quoteHtml(b)}">${quoteHtml(b)}</option>`).join("");
+ renderCatalog();
+}
+function renderEmployees(db){
+ employeeRows=queryRows(db,"SELECT first_name,last_name,job_title,department,store_id,employment_status FROM employees ORDER BY last_name,first_name");
+ const draw=()=>{const term=$("#employee-search").value.trim().toLowerCase(),rows=employeeRows.filter(r=>[r.first_name,r.last_name,r.job_title,r.department,String(r.store_id),r.employment_status].join(" ").toLowerCase().includes(term));$("#employee-total").textContent=`${rows.length} records`;$("#employee-rows").innerHTML=rows.slice(0,50).map(r=>`<tr><td>${quoteHtml(r.first_name)} ${quoteHtml(r.last_name)}</td><td>${quoteHtml(r.job_title)}</td><td>${quoteHtml(r.department)}</td><td>${r.store_id??"—"}</td><td>${quoteHtml(r.employment_status)}</td></tr>`).join("")||'<tr><td colspan="5">No matching employees.</td></tr>';};
+ $("#employee-search").addEventListener("input",draw);draw();
+}
+
 function renderInvoices(db){const rows=queryRows(db,"SELECT invoice_number,vendor_name,store_id,due_date,amount_billed,payment_status FROM supplier_invoices ORDER BY CASE payment_status WHEN 'Under Review' THEN 0 WHEN 'Open' THEN 1 ELSE 2 END,due_date LIMIT 30");$("#invoice-rows").innerHTML=rows.map(r=>`<tr><td>${quoteHtml(r.invoice_number)}</td><td>${quoteHtml(r.vendor_name)}</td><td>${r.store_id}</td><td>${quoteHtml(r.due_date)}</td><td>${money(r.amount_billed)}</td><td>${quoteHtml(r.payment_status)}</td></tr>`).join("");}
 function taskStore(){return JSON.parse(localStorage.getItem("luxoptics-ops-tasks")||"[]");}
 function saveTasks(tasks){localStorage.setItem("luxoptics-ops-tasks",JSON.stringify(tasks));renderTasks();}
@@ -16,6 +34,7 @@ function renderTasks(){const tasks=taskStore();$("#task-list").innerHTML=tasks.l
 function toast(msg){const n=$("#toast");n.textContent=msg;n.classList.add("show");setTimeout(()=>n.classList.remove("show"),2000);}
 $("#new-task").onclick=()=>{$("#task-form").hidden=!$("#task-form").hidden;};
 $("#save-task").onclick=()=>{const title=$("#task-title").value.trim();if(!title){toast("Enter a task title.");return;}const tasks=taskStore();tasks.unshift({id:Date.now(),title,type:$("#task-type").value,status:"Open",created:new Date().toISOString()});saveTasks(tasks);$("#task-title").value="";$("#task-form").hidden=true;toast("Task added to local demo queue.");};
+$("#product-search").addEventListener("input",renderCatalog);$("#brand-filter").addEventListener("change",renderCatalog);
 $("#task-list").addEventListener("change",event=>{const id=Number(event.target.dataset.task);if(!id)return;const tasks=taskStore();const task=tasks.find(t=>t.id===id);if(task){task.status=event.target.value;saveTasks(tasks);}});
-async function boot(){try{const db=await loadLuxOpticsDb();const counts=countRows(db);renderMetrics(counts);renderVariance(db);renderMix(db,"sales","sales_channel","#channel-mix");renderMix(db,"refunds","refund_reason","#refund-mix");renderStores(db);renderInvoices(db);db.close();$("#last-sync").textContent="Seed data read successfully · "+new Date().toLocaleTimeString();}catch(error){$("#last-sync").textContent="Connection failed";$("#kpis").innerHTML=`<div class="empty">Unable to read the canonical LuxOptics SQLite seed database. ${quoteHtml(error.message)}. Check cross-origin access from data.himslf.com.</div>`;}}
+async function boot(){try{const db=await loadLuxOpticsDb();const counts=countRows(db);renderMetrics(counts);renderVariance(db);renderMix(db,"sales","sales_channel","#channel-mix");renderMix(db,"refunds","refund_reason","#refund-mix");renderStores(db);renderCatalogData(db);renderEmployees(db);renderInvoices(db);db.close();$("#last-sync").textContent="Seed data read successfully · "+new Date().toLocaleTimeString();}catch(error){$("#last-sync").textContent="Connection failed";$("#kpis").innerHTML=`<div class="empty">Unable to read the canonical LuxOptics SQLite seed database. ${quoteHtml(error.message)}. Check cross-origin access from data.himslf.com.</div>`;}}
 renderTasks();boot();

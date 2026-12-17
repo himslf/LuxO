@@ -1,7 +1,7 @@
 import {loadLuxOpticsDb,queryRows,quoteHtml} from "./shared/luxoptics-db.js";
 const $=selector=>document.querySelector(selector);
 const money=value=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(Number(value)||0);
-let products=[],activeCategory="All",cart=JSON.parse(localStorage.getItem("luxoptics-demo-bag")||"[]");
+let products=[],activeCategory="All",cart=JSON.parse(localStorage.getItem("luxoptics-demo-bag-v2")||"[]");
 function showStatus(message){const node=$("#catalog-status");if(node)node.textContent=message;}
 function filteredProducts(){
  const term=$("#search").value.trim().toLowerCase();
@@ -24,7 +24,7 @@ function renderProducts(){
   <div class="product-meta"><span>${quoteHtml(p.category)}</span><strong>${money(p.list_price)}</strong></div>
   <button class="quick-add" data-add="${p.product_id}">ADD TO BAG +</button></div></article>`).join("")||'<p class="empty-state">No matching products. Try another search or category.</p>';
 }
-function persistCart(){localStorage.setItem("luxoptics-demo-bag",JSON.stringify(cart));renderCart();}
+function persistCart(){localStorage.setItem("luxoptics-demo-bag-v2",JSON.stringify(cart));renderCart();}
 function renderCart(){
  const count=cart.reduce((sum,item)=>sum+item.qty,0),total=cart.reduce((sum,item)=>sum+item.price*item.qty,0);
  $("#bag-count").textContent=count;$("#bag-total").textContent=money(total);
