@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f4f1e9">
+  <meta name="description" content="LuxOptics — a curated luxury eyewear portfolio storefront simulation.">
+  <title>LuxOptics — The Art of Seeing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="demo-ribbon">LUXOPTICS PORTFOLIO SIMULATION · NOT A REAL STORE</div>
+  <div class="announcement">Complimentary in-store fitting · Explore the LuxOptics experience</div>
+  <header class="site-header">
+    <a class="wordmark" href="#">LUXOPTICS<span>®</span><small>THE ART OF SEEING</small></a>
+    <nav aria-label="Main navigation"><a href="#collection">Eyewear</a><a href="#brands">Designers</a><a href="#experience">Our Experience</a></nav>
+    <button class="bag-button" id="bag-open" aria-label="Open shopping bag">BAG <span id="bag-count">0</span></button>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="hero-copy"><p class="eyebrow">VISION, REFINED</p><h1>See the world<br><em>in a different light.</em></h1><p>Exceptional frames. Distinctive design. A more considered approach to personal style.</p><a class="dark-button" href="#collection">Explore the collection <span>↗</span></a></div>
+      <div class="hero-image" role="img" aria-label="Editorial luxury eyewear still life"></div>
+      <div class="hero-index">01 / THE COLLECTION</div>
+    </section>
+    <section class="intro"><p class="eyebrow">A CURATED POINT OF VIEW</p><h2>Independent expression.<br><em>Uncompromising detail.</em></h2><p>Discover a considered edit of optical frames and sunglasses from some of the world's most recognizable eyewear houses.</p></section>
+    <section class="collection" id="collection">
+      <div class="section-heading"><div><p class="eyebrow">THE EDIT</p><h2>Discover eyewear</h2></div><span id="result-count">0 pieces</span></div>
+      <div class="toolbar"><input id="search" type="search" placeholder="Search designer, style, or SKU…" aria-label="Search products"><div class="filters" id="filters"><button class="filter active" data-category="All">All</button><button class="filter" data-category="Optical Frame">Optical</button><button class="filter" data-category="Sunglasses">Sunglasses</button><button class="filter" data-category="Blue Light Frame">Blue light</button></div><select id="sort" aria-label="Sort products"><option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="name">Designer: A–Z</option></select></div>
+      <div class="product-grid" id="product-grid"></div>
+    </section>
+    <section class="brand-band" id="brands"><p class="eyebrow">THE DESIGNERS</p><div>PRADA <i>·</i> DIOR <i>·</i> TIFFANY & CO. <i>·</i> FENDI <i>·</i> GUCCI <i>·</i> PERSOL</div><small>Brand names are used for educational portfolio demonstration only.</small></section>
+    <section class="experience" id="experience"><div><p class="eyebrow">BEYOND THE FRAME</p><h2>Considered care.<br><em>Personal perspective.</em></h2></div><p>Explore the LuxOptics service model: expert guidance, frame styling, optical measurements, adjustments, and ongoing care. This simulated storefront connects to a planned Operations HQ for store-level inventory and service workflows.</p></section>
+  </main>
+  <footer><a class="wordmark" href="#">LUXOPTICS<span>®</span><small>THE ART OF SEEING</small></a><p>Fictional retail business · Synthetic portfolio data</p><a href="https://data.himslf.com">Explore the LuxOptics SQL workbench ↗</a></footer>
+  <div class="drawer-backdrop" id="backdrop"></div>
+  <aside class="bag-drawer" id="bag-drawer" aria-label="Shopping bag" aria-hidden="true"><div class="drawer-head"><h2>Your bag</h2><button id="bag-close" aria-label="Close bag">✕</button></div><div id="bag-items"></div><div class="bag-total"><span>Estimated subtotal</span><strong id="bag-total">$0.00</strong></div><button class="dark-button checkout" id="checkout">Continue to demo checkout</button><small>Demo only. No payment is collected.</small></aside>
+  <dialog id="product-dialog"><button class="dialog-close" id="dialog-close" aria-label="Close details">✕</button><div id="product-detail"></div></dialog>
+  <dialog id="checkout-dialog"><button class="dialog-close" id="checkout-close" aria-label="Close checkout">✕</button><p class="eyebrow">PORTFOLIO DEMONSTRATION</p><h2>Checkout simulation</h2><p>This is a front-end workflow demonstration. No order is transmitted, no customer information is stored, and no payment is collected.</p><button class="dark-button" id="finish-demo">Complete demo</button></dialog>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
