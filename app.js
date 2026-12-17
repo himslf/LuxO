@@ -46,6 +46,9 @@ async function start(){
   products=queryRows(db,`SELECT p.product_id,p.sku,p.product_name,b.brand_name,p.category,p.frame_shape,p.material,p.gender_target,p.list_price
    FROM products p LEFT JOIN brands b ON b.brand_id=p.brand_id
    WHERE p.active_flag=1 ORDER BY b.brand_name,p.product_name`);
+  const brandRows=queryRows(db,"SELECT brand_name FROM brands WHERE active_flag=1 ORDER BY brand_name");
+  const brandList=document.querySelector("#brand-list");
+  if(brandList)brandList.textContent=brandRows.map(row=>row.brand_name).join(" · ");
   db.close();
   if(!products.length)throw new Error("The seed database returned no active products.");
   showStatus(`Catalog synced from the LuxOptics seed database · ${products.length} active products · read-only source`);
