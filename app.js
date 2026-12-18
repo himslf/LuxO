@@ -1,11 +1,67 @@
 import {loadLuxOpticsDb,queryRows,quoteHtml} from "./shared/luxoptics-db.js";
 const $=selector=>document.querySelector(selector);
 const money=value=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(Number(value)||0);
-const eyewearPhotos=[
- "https://images.unsplash.com/photo-1758552322632-ba288778c770?auto=format&fit=crop&fm=jpg&q=85&w=1000",
- "https://images.unsplash.com/photo-1769414017326-6ea5d70f7884?auto=format&fit=crop&fm=jpg&q=85&w=1000",
- "https://images.unsplash.com/photo-1574258495973-f010dfbb5371?auto=format&fit=crop&fm=jpg&q=85&w=1000"
+
+const PHOTO_MAP={
+ "Optical Frame":{
+  "Aviator":["assets/products/opt-aviator-gold.jpg","assets/products/opt-aviator-charcoal.jpg"],
+  "Cat-Eye":["assets/products/opt-cateye-black.jpg","assets/products/opt-cateye-blush.jpg"],
+  "Geometric":["assets/products/opt-geo-rosegold.jpg","assets/products/opt-geo-olive.jpg"],
+  "Navigator":["assets/products/opt-nav-silver.jpg","assets/products/opt-nav-amber.jpg"],
+  "Panto":["assets/products/opt-panto-tortoise.jpg","assets/products/opt-panto-espresso.jpg"],
+  "Rectangle":["assets/products/opt-rect-gunmetal.jpg","assets/products/opt-rect-matte-black.jpg"],
+  "Round":["assets/products/opt-round-gold.jpg","assets/products/opt-round-crystal.jpg"],
+  "Square":["assets/products/opt-square-black.jpg","assets/products/opt-square-burgundy.jpg"]
+ },
+ "Blue Light Frame":{
+  "Rectangle":["assets/products/blue-rect-titanium.jpg","assets/products/opt-rect-gunmetal.jpg"],
+  "Square":["assets/products/blue-square-smoke.jpg","assets/products/opt-square-black.jpg"],
+  "Round":["assets/products/blue-round-silver.jpg","assets/products/opt-round-crystal.jpg"],
+  "Panto":["assets/products/blue-panto-champagne.jpg","assets/products/opt-panto-espresso.jpg"],
+  "Aviator":["assets/products/opt-aviator-charcoal.jpg","assets/products/blue-round-silver.jpg"],
+  "Cat-Eye":["assets/products/opt-cateye-blush.jpg","assets/products/blue-panto-champagne.jpg"],
+  "Geometric":["assets/products/opt-geo-rosegold.jpg","assets/products/blue-square-smoke.jpg"],
+  "Navigator":["assets/products/opt-nav-silver.jpg","assets/products/blue-rect-titanium.jpg"]
+ },
+ "Sunglasses":{
+  "Aviator":["assets/products/sun-aviator-gold.jpg","assets/products/sun-aviator-silver.jpg"],
+  "Cat-Eye":["assets/products/sun-cateye-black.jpg","assets/products/sun-cateye-ivory.jpg"],
+  "Geometric":["assets/products/sun-geo-black.jpg","assets/products/sun-geo-amber.jpg","assets/products/sun-cateye-ivory.jpg"],
+  "Navigator":["assets/products/sun-nav-black.jpg","assets/products/sun-nav-havana.jpg"],
+  "Panto":["assets/products/sun-panto-champagne.jpg","assets/products/sun-round-tortoise.jpg"],
+  "Rectangle":["assets/products/sun-rect-tortoise.jpg","assets/products/sun-square-black.jpg"],
+  "Round":["assets/products/sun-round-tortoise.jpg","assets/products/sun-panto-champagne.jpg"],
+  "Square":["assets/products/sun-square-black.jpg","assets/products/sun-nav-black.jpg"]
+ }
+};
+
+const FALLBACK_PHOTOS=[
+ "assets/products/opt-panto-tortoise.jpg",
+ "assets/products/sun-aviator-gold.jpg",
+ "assets/products/blue-square-smoke.jpg"
 ];
+
+function assignProductPhotos(rows){
+ const bucketCounts=new Map();
+ for(const product of rows){
+  const categoryMap=PHOTO_MAP[product.category]||PHOTO_MAP["Optical Frame"];
+  const shapePool=categoryMap[product.frame_shape]||Object.values(categoryMap).flat();
+  const pool=shapePool.length?shapePool:FALLBACK_PHOTOS;
+  const key=`${product.category}::${product.frame_shape}`;
+  const count=bucketCounts.get(key)||0;
+  bucketCounts.set(key,count+1);
+  product.photo=pool[count%pool.length];
+ }
+}
+
+function photoForProduct(product){
+ if(product.photo)return product.photo;
+ const categoryMap=PHOTO_MAP[product.category]||PHOTO_MAP["Optical Frame"];
+ const shapePool=categoryMap[product.frame_shape]||Object.values(categoryMap).flat();
+ const pool=shapePool.length?shapePool:FALLBACK_PHOTOS;
+ return pool[Math.abs(Number(product.product_id)||0)%pool.length];
+}
+
 let products=[],activeCategory="All",cart=[];
 try{cart=JSON.parse(localStorage.getItem("luxoptics-demo-bag-v2")||"[]");if(!Array.isArray(cart))cart=[];}catch{cart=[];}
 function showStatus(message){const node=$("#catalog-status");if(node)node.textContent=message;}
@@ -15,17 +71,18 @@ function filteredProducts(){
  const sort=$("#sort").value;
  if(sort==="low")rows.sort((a,b)=>a.list_price-b.list_price);
  if(sort==="high")rows.sort((a,b)=>b.list_price-a.list_price);
- if(sort==="brand")rows.sort((a,b)=>String(a.brand_name).localeCompare(String(b.brand_name)));
+ if(sort==="name"||sort==="brand")rows.sort((a,b)=>String(a.brand_name).localeCompare(String(b.brand_name)));
  return rows;
 }
 function renderProducts(){
  const rows=filteredProducts();
  $("#result-count").textContent=`${rows.length} of ${products.length} products`;
  $("#product-grid").innerHTML=rows.map(product=>{
-  const photo=eyewearPhotos[Math.abs(Number(product.product_id)||0)%eyewearPhotos.length];
+  const photo=photoForProduct(product);
+  const alt=`${product.brand_name||"Designer"} ${product.frame_shape||""} ${product.category||"eyewear"} studio photograph`.replace(/\s+/g," ").trim();
   return `<article class="product-card">
    <button class="product-art" data-detail="${product.product_id}" aria-label="View ${quoteHtml(product.product_name)}">
-    <img src="${photo}" alt="Representative eyewear product photography" loading="lazy" onerror="this.closest('button').classList.add('image-failed');this.remove()">
+    <img src="${photo}" alt="${quoteHtml(alt)}" loading="lazy" onerror="this.closest('button').classList.add('image-failed');this.remove()">
     <span class="art-brand">${quoteHtml(product.brand_name||"Designer")}</span>
    </button>
    <div class="product-info"><div class="product-brand">${quoteHtml(product.brand_name||"UNBRANDED")}</div>
@@ -62,6 +119,7 @@ async function start(){
    if(brandList)brandList.textContent=brandRows.map(row=>row.brand_name).join(" · ");
   }finally{db.close();}
   if(!products.length)throw new Error("The seed database returned no active products.");
+  assignProductPhotos(products);
   showStatus(`Catalog synced from the LuxOptics seed database · ${products.length} active products · read-only source`);
   renderProducts();
  }catch(error){
@@ -76,7 +134,8 @@ $("#product-grid").addEventListener("click",event=>{
  if(add)addToBag(Number(add.dataset.add));
  if(detail){
   const product=products.find(item=>item.product_id===Number(detail.dataset.detail));if(!product)return;
-  $("#product-detail").innerHTML=`<p class="detail-brand">${quoteHtml(product.brand_name)}</p><h2 class="detail-title">${quoteHtml(product.product_name)}</h2><p>${quoteHtml(product.category)} · ${quoteHtml(product.frame_shape||"Frame")} · ${quoteHtml(product.material||"Material not specified")}</p><p class="detail-price">${money(product.list_price)}</p><p class="eyebrow">DATABASE SKU · ${quoteHtml(product.sku)}</p><p class="image-disclaimer">Product photography is representative and may not depict the exact SKU.</p><button class="dark-button" id="detail-add">Add to demo bag</button>`;
+  const photo=photoForProduct(product);
+  $("#product-detail").innerHTML=`<div class="detail-media"><img src="${photo}" alt="${quoteHtml(product.product_name)}"></div><p class="detail-brand">${quoteHtml(product.brand_name)}</p><h2 class="detail-title">${quoteHtml(product.product_name)}</h2><p>${quoteHtml(product.category)} · ${quoteHtml(product.frame_shape||"Frame")} · ${quoteHtml(product.material||"Material not specified")}</p><p class="detail-price">${money(product.list_price)}</p><p class="eyebrow">DATABASE SKU · ${quoteHtml(product.sku)}</p><p class="image-disclaimer">Representative studio eyewear photography matched by category and silhouette; not an official photograph of the named house SKU.</p><button class="dark-button" id="detail-add">Add to demo bag</button>`;
   $("#product-dialog").showModal();$("#detail-add").onclick=()=>{addToBag(product.product_id);$("#product-dialog").close();};
  }
 });
